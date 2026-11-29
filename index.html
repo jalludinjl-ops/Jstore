@@ -673,7 +673,7 @@ function load(a,args,cb){
   return callApi(a,args).then(d=>{setNet(true);setCached(a,args,d);showStatus('');cb(withPending(a,clone(d)),false);return d;})
     .catch(e=>{
       if(e.network){setNet(false);if(c)showStatus('');return;}
-      if(/Aksi tidak dikenal/.test(e.message))showStatus('⚠️ Apps Script di server masih versi lama (belum ada fitur '+a+'). Deploy Code_v8: Manage deployments → Edit → Version: New version → Deploy.');
+      if(/Aksi tidak dikenal/.test(e.message))showStatus('⚠️ Apps Script di server masih versi lama (belum ada fitur '+a+'). Deploy Code_v9: Manage deployments → Edit → Version: New version → Deploy.');
       else if(e.message!=='Masukkan kunci akses dulu.')showStatus('⚠️ '+e.message);
     });
 }
@@ -720,7 +720,7 @@ function flush(){
     (res||[]).forEach(r=>{if(!r.ok&&/Aksi tidak dikenal/.test(r.error||'')){old++;return;}sent[r.id]=1;if(!r.ok)bad.push(r.error);});
     OB=OB.filter(o=>!sent[o.id]);saveOB();
     OB_BUSY=false;syncBadge();
-    if(old){showStatus('⚠️ Apps Script di server masih versi lama. '+old+' data disimpan dulu di perangkat ini dan akan terkirim otomatis setelah Code_v8 di-deploy (Manage deployments → New version).');clearTimeout(OB_RETRY);OB_RETRY=setTimeout(flush,30000);return;}
+    if(old){showStatus('⚠️ Apps Script di server masih versi lama. '+old+' data disimpan dulu di perangkat ini dan akan terkirim otomatis setelah Code_v9 di-deploy (Manage deployments → New version).');clearTimeout(OB_RETRY);OB_RETRY=setTimeout(flush,30000);return;}
     if(bad.length)showStatus('⚠️ Sebagian data ditolak server: '+bad[0]);
     if(OB.length)flush();else refresh();   // semua terkirim → ambil data terbaru
   }).catch(e=>{
@@ -1443,9 +1443,11 @@ function wordBank(kind){
       else (m.luar&&m.luar.entries||[]).forEach(e=>add(e.ket));
     });
   }
-  // nama produk dari Data produk = sumber saran utama
+  // nama produk dari Data produk hanya jadi saran di Rencana belanja;
+  // halaman lain memakai kata dari halamannya sendiri
   const prods={};
-  prodItems().forEach(p=>{const w=String(p.name||'').trim();if(!w)return;const k=w.toLowerCase();if(prods[k])return;prods[k]={w:w,n:cnt[k]?cnt[k].n:0,p:p};delete cnt[k];});
+  if(kind==='ren')prodItems().forEach(p=>{const w=String(p.name||'').trim();if(!w)return;const k=w.toLowerCase();if(prods[k])return;prods[k]={w:w,n:cnt[k]?cnt[k].n:0,p:p};delete cnt[k];});
+  Object.values(cnt).forEach(x=>{x.w=capW(x.w);});Object.values(prods).forEach(x=>{x.w=capW(x.w);});
   return Object.values(prods).sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w)).concat(Object.values(cnt).sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w)));
 }
 function eatClick(){const f=e=>{e.preventDefault();e.stopPropagation();};document.addEventListener('click',f,true);setTimeout(()=>document.removeEventListener('click',f,true),450);}
@@ -1489,7 +1491,7 @@ function attachSuggest(el,kind,onPick,showEmpty){
     });
     dd.classList.remove('hide');
   };
-  el.setAttribute('autocomplete','off');el.setAttribute('autocapitalize','sentences');
+  el.setAttribute('autocomplete','off');el.setAttribute('autocapitalize','words');
   el.addEventListener('input',show);el.addEventListener('focus',show);
   el.addEventListener('blur',()=>setTimeout(()=>{if(!inside())hide();},150));
   el.addEventListener('keydown',e=>{
@@ -1670,7 +1672,13 @@ function inMsg(t,ok){const el=$('inMsg');if(!el)return;el.textContent=t;el.class
 
 // ---- simpan per kotak (aman untuk offline & dua perangkat) ----
 const nf=v=>String(v||'').replace(/[^\d+\-]/g,'');
-const cap1=v=>{v=String(v||'').trim();return v?v.charAt(0).toUpperCase()+v.slice(1):v;};  // huruf pertama kapital
+// setiap kata diawali huruf kapital (huruf lain dibiarkan seperti diketik)
+const capW=v=>String(v==null?'':v).replace(/(^|[\s(\/-])([a-z\u00e0-\u00ff])/g,(m,a,b)=>a+b.toUpperCase());
+const cap1=v=>capW(String(v||'').trim());
+// berlaku di semua kolom teks: keyboard iPad langsung kapital tiap kata, dan huruf awal kata diubah saat mengetik
+const isTextIn=el=>el&&el.tagName==='INPUT'&&(!el.type||el.type==='text'||el.type==='search')&&!/^(numeric|decimal|tel)$/.test(el.getAttribute('inputmode')||'')&&!el.classList.contains('sgi')&&el.id!=='keyInput';
+document.addEventListener('focusin',e=>{if(isTextIn(e.target))e.target.setAttribute('autocapitalize','words');});
+document.addEventListener('input',e=>{const el=e.target;if(!isTextIn(el)||e.isComposing)return;const v=capW(el.value);if(v!==el.value){const a=el.selectionStart,b=el.selectionEnd;el.value=v;try{el.setSelectionRange(a,b);}catch(_){}}},true);
 // Omzet: tambahan di belakang (mis. "+ 200.000") dikirim sebagai transaksi baru.
 // Kalau angka lama diubah, transaksi lama diganti.
 function incomeOps(branch,date,inc,el){
