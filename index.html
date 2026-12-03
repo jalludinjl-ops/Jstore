@@ -223,6 +223,9 @@ input,select{font:inherit;color:inherit}
 .cd:active{transform:scale(.9)}
 .cd.has{background:var(--ink);color:var(--onink);box-shadow:none}
 .dpbtn{width:100%;text-align:center;cursor:pointer}
+.hin{position:relative}
+.verTag{position:absolute;right:0;top:-6px;font-size:11px;font-weight:600;color:var(--ink);opacity:.38;letter-spacing:.3px;pointer-events:none}
+.verTag.old{color:var(--red);opacity:.85}
 .dpop{position:fixed;z-index:130;width:320px;max-width:calc(100vw - 20px);background:var(--card);border-radius:18px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.22);border:1px solid var(--line);animation:slideDown .2s ease-out}
 .dph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .dph b{font-size:16px}
@@ -575,6 +578,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 </head>
 <body>
 <header class="hdr" id="hdr"><div class="hin">
+  <div class="verTag hide" id="verTag"></div>
   <div class="title">
     <h1>J-STORE HIJAB<span id="syncB" class="syncb hide"></span></h1>
     <div class="quote hide" id="quote" onclick="nextQuote()"></div>
@@ -639,6 +643,8 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
+const APP_VER = 10;          // naikkan setiap index.html baru
+const SERVER_MIN = 9;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
 (function readKeyFromUrl(){
@@ -1070,6 +1076,7 @@ function go(p){
   if(from!==p&&!RM){mn.classList.remove('pgL','pgR');void mn.offsetWidth;mn.classList.add(dir);}
   bounceNav({dash:'nDash',input:'nInput',bel:'nBel',db:'nDb'}[p]);
   $('quote').classList.toggle('hide',p!=='dash');
+  $('verTag').classList.toggle('hide',p!=='dash');
   document.body.classList.toggle('pdb',p==='db');
   fitHeader();
   if(p==='dash')S.runDone=false;
@@ -1086,6 +1093,27 @@ function toggleTheme(){
   try{localStorage.setItem('jstore_theme',d?'dark':'light');}catch(e){}
   $('thmMeta').content=d?'#000000':'#f2f2f4';
   thmIcon();popEl($('thmBtn'));
+}
+// label versi di pojok kanan atas Dashboard: "App v10 · Server v9"
+function verShow(){const t=$('verTag');if(!t)return;const sv=S.srvVer;
+  t.textContent='App v'+APP_VER+' · Server '+(sv===-1?'lama':sv?'v'+sv:'?');t.classList.toggle('old',!!sv&&sv<SERVER_MIN);
+  t.title=sv&&sv<SERVER_MIN?'Server masih versi lama, deploy Code_v'+SERVER_MIN+' atau lebih baru':'';}
+function verCheck(){
+  try{const c=+localStorage.getItem('jst2:srvVer');if(c)S.srvVer=c;}catch(e){}
+  verShow();
+  fetch(API_URL,{method:'GET'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!/aktif/.test(j.data||''))return;const m=/versi v(\d+)/.exec(j.data);S.srvVer=m?+m[1]:-1;try{localStorage.setItem('jst2:srvVer',S.srvVer);}catch(e){}verShow();}).catch(()=>{});
+}
+// ---- HP (iPhone): keyboard angka tidak punya Enter → tombol ✓ (tutup keyboard) berarti OK ----
+const PHONE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700);
+document.addEventListener('pointerdown',e=>{S.lastDown=e.target;S.lastDownT=Date.now();},true);
+function okOnBlurRow(row,ready,fn){
+  if(!PHONE||!row)return;
+  row.querySelectorAll('input').forEach(el=>el.addEventListener('blur',()=>setTimeout(()=>{
+    if(!el.isConnected||row.contains(document.activeElement))return;          // pindah kolom di baris yang sama
+    const d=S.lastDown,btn=d&&d.closest&&d.closest('button');
+    if(btn&&row.contains(btn)&&Date.now()-S.lastDownT<700)return;               // ketuk Bon / Done / tanggal di baris ini
+    if(ready())fn();
+  },150)));
 }
 function setBranch(b){
   S.branch=b;try{localStorage.setItem('jstore_branch',b);}catch(e){}
@@ -1860,6 +1888,7 @@ function renderBel(){
   nn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();na.focus();}});
   attachSuggest(nn,'bel',()=>na.focus());
   na.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();belAdd();}});
+  okOnBlurRow(nn.closest('tr'),()=>!!nn.value.trim()&&parseAmount(na.value)>0,belAdd);
   // sel yang sudah ada: edit seperti Excel
   tb.querySelectorAll('tr[data-id]').forEach(tr=>{
     const id=tr.dataset.id,n=tr.querySelector('.bn'),v=tr.querySelector('.bv');
@@ -2130,6 +2159,7 @@ function renderProdBody(){
     if(i===0)e.addEventListener('input',()=>{e.dataset.man=parseAmount(e.value)?'1':'';});   // satuan diketik sendiri
     e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();const j=order.indexOf(e);if(j<3){order[j+1].focus();try{order[j+1].select();}catch(_){}}else prodAdd();}});});
   nn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f[1].focus();}});
+  okOnBlurRow(nn.closest('tr'),()=>gen===S.prodGen&&!!nn.value.trim()&&f.some(x=>parseAmount(x.value)>0),prodAdd);
   nn.addEventListener('blur',()=>{nn.value=cap1(nn.value);});
   // baris yang sudah ada: edit seperti Excel
   tb.querySelectorAll('tr[data-id]').forEach(tr=>{
@@ -2283,6 +2313,7 @@ function renderRen(){
   nk.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ns.focus();}});
   ns.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nh.focus();}});
   nh.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renAdd();}});
+  okOnBlurRow(nn.closest('tr'),()=>live()&&!!nn.value.trim()&&(parseQty(nk.value)>0||parseQty(ns.value)>0),renAdd);
   prev();
   // ---- baris yang sudah ada ----
   tb.querySelectorAll('tr[data-id]').forEach(tr=>{
@@ -2871,7 +2902,7 @@ function pkChoose(){closePicker();if(PK.cb)PK.cb(PK.sel);}
   syncBadge();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(OB.length)setTimeout(flush,800);
-  thmIcon();
+  thmIcon();verCheck();
   $('pkL').innerHTML=ic('left');$('pkR').innerHTML=ic('right');
   $('keyInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveApiKey();}});
   go('dash');
