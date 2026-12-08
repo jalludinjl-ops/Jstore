@@ -454,12 +454,12 @@ input,select{font:inherit;color:inherit}
 .pk .acts .w{background:#fff;color:#111}
 
 /* ===== v7: tab map (folder) ===== */
-.ftabs{display:flex;gap:6px;padding:0 8px;position:relative;z-index:1}
-.ftabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px 10px;border-radius:16px 16px 0 0;background:var(--fold2);color:var(--ink3);font-size:14px;font-weight:600;transform:translateY(5px);transition:background .25s,color .25s,transform .25s}
-.ftabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ftabs button.on{background:var(--fold);color:var(--ink);font-weight:800;transform:none}
-.ftabs button .ic{font-size:17px}
-.fpanel{background:var(--fold);border-radius:18px;padding:10px}
+.ftabs{display:flex;gap:22px;padding:0 6px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.ftabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 0 9px;background:none;border-radius:0;color:var(--ink3);font-size:14px;font-weight:600;transition:color .2s,box-shadow .25s}
+.ftabs button span{white-space:nowrap}
+.ftabs button.on{color:var(--ink);font-weight:800;box-shadow:inset 0 -2px 0 var(--ink)}
+.ftabs button .ic{display:none}
+.fpanel{background:none;padding:0;border-radius:0}
 .fpanel .btwrap{max-height:calc(100dvh - var(--hdrH,120px) - 250px)}
 .fpanel .rwrap,.fpanel .pwrap{min-height:0}
 .pillbtn.dk{background:var(--ink);color:var(--onink);border-color:var(--ink)}
@@ -469,6 +469,27 @@ input,select{font:inherit;color:inherit}
 
 /* ===== v7: rencana belanja ===== */
 .rhl{font-size:13px;color:var(--ink2);margin-bottom:6px}
+.rbar{display:flex;align-items:center;gap:10px;padding:8px 10px!important}
+.rdt2{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:6px 10px;color:var(--ink);text-align:left}
+.rdt2 span{display:flex;flex-direction:column;line-height:1.15}
+.rdt2 small{font-size:10px;color:var(--ink3)}
+.rdt2 b{font-size:14px;white-space:nowrap}
+.rbar .rstrip{flex:1;min-width:0;margin:0;padding:0;gap:4px}
+.rbar .rsd{width:38px;padding:4px 0 3px;border-radius:10px;gap:0}
+.rbar .rsd small{font-size:9px}
+.rbar .rsd b{font-size:14px;line-height:1.15}
+.rbar .rsd i{width:4px;height:4px}
+.rbar .rsd.tdy{box-shadow:none}.rbar .rsd.tdy b{text-decoration:underline;text-underline-offset:2px}
+.rsum{flex:0 0 auto;display:flex;gap:14px;font-size:11px;color:var(--ink3);text-align:right}
+.rsum b{display:block;font-size:15px;color:var(--ink);white-space:nowrap}
+.fpanel .rwrap{min-height:calc(100dvh - var(--hdrH,120px) - 300px)}
+.rtab tr.rfill td{height:38px;border-bottom:1px solid var(--line)}
+.rtab td:focus-within,#belBody td:nth-child(2):focus-within{position:relative;z-index:40}
+.ptab td.p1:focus-within{z-index:40}
+@media (max-width:700px){
+  .rbar{flex-wrap:wrap}.rbar .rstrip{order:3;flex-basis:100%}
+  .rsum{margin-left:auto}
+}
 .rdt{font-size:15px;padding:9px 14px}
 .rdt b{font-weight:700}
 .rstrip{position:relative;display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -643,7 +664,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 10;          // naikkan setiap index.html baru
+const APP_VER = 11;          // naikkan setiap index.html baru
 const SERVER_MIN = 9;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
@@ -2244,8 +2265,8 @@ function renSetDate(v){
 function renStripHTML(){
   const r=renData(),has={};if(r)r.items.forEach(i=>{has[i.date]=1;});
   let h='';
-  for(let i=-3;i<=10;i++){
-    const k=addDays(S.today,i),lbl=i===0?'Hari ini':i===1?'Besok':HS[dow(k)];
+  for(let i=-3;i<=13;i++){
+    const k=addDays(S.today,i),lbl=HS[dow(k)];
     h+='<button class="rsd'+(k===S.renDate?' on':'')+(k===S.today?' tdy':'')+'" onclick="renSetDate(\''+k+'\')" aria-label="'+dateLong(k)+'"><small>'+lbl+'</small><b>'+(+k.slice(8,10))+'</b><i class="'+(has[k]?'dot':'')+'"></i></button>';
   }
   return h;
@@ -2260,17 +2281,18 @@ function renderRen(){
   const others=renData()?renData().items.filter(i=>i.date!==d):[];
   el.innerHTML=
   '<div style="display:flex;flex-direction:column;gap:12px">'+
-    '<div class="card bd rhead"><div class="rhl">Rencana belanja untuk:</div>'+
-      '<button type="button" class="pillbtn rdt" onclick="renOpenDate(this)" aria-label="Pilih tanggal rencana">'+ic('cal')+' <b>'+dateLong(d)+'</b> '+ic('down')+'</button>'+
+    '<div class="card bd rbar">'+
+      '<button type="button" class="rdt2" onclick="renOpenDate(this)" aria-label="Rencana belanja untuk '+dateLong(d)+', ketuk untuk pilih tanggal">'+ic('cal')+'<span><small>Rencana untuk</small><b>'+HS[dow(d)]+', '+(+d.slice(8,10))+' '+MF[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4)+'</b></span>'+ic('down')+'</button>'+
       '<div class="rstrip" id="renStrip">'+renStripHTML()+'</div>'+
-      '<div class="sub" style="margin-top:6px">Titik = tanggal yang sudah ada rencananya</div></div>'+
+      '<div class="rsum"><div>Barang<b id="renSN">0</b></div><div>Total<b id="renST">Rp0</b></div></div>'+
+    '</div>'+
     '<div class="belbox" id="renBox">'+
-      '<div class="btwrap rwrap"><table class="btab rtab"><colgroup><col class="r1"><col class="r2"><col class="r2"><col class="r3"><col class="r4"></colgroup>'+
+      '<div class="btwrap rwrap" id="renWrap"><table class="btab rtab"><colgroup><col class="r1"><col class="r2"><col class="r2"><col class="r3"><col class="r4"></colgroup>'+
       '<thead><tr><th rowspan="2">Nama barang</th><th colspan="2" class="c">Jumlah</th><th rowspan="2" class="r">Harga</th><th rowspan="2" class="r">Total</th></tr>'+
       '<tr class="h2"><th class="c">Kodian</th><th class="c">Satuan</th></tr></thead>'+
       '<tbody id="renBody"></tbody>'+
       '<tfoot><tr class="rtot"><td>Total <span class="sub" id="renCnt"></span></td><td class="c" id="renSK"></td><td class="c" id="renSS"></td><td></td><td class="r" id="renSum">Rp0</td></tr></tfoot></table></div>'+
-      '<div class="sub" style="text-align:center;margin-top:10px">Harga otomatis dari Data produk (harga beli) · produk belum ada? ketik harganya langsung · 1 kodi = 20 pcs</div>'+
+      '<div class="sub" style="text-align:center;margin-top:8px">Harga otomatis dari Data produk (harga beli) · produk belum ada? ketik harganya langsung · 1 kodi = 20 pcs</div>'+
     '</div>'+
   '</div>';
   const tb=$('renBody');
@@ -2289,6 +2311,7 @@ function renderRen(){
       '<div class="ru">per '+(u==='k'?'kodi':'pcs')+(both?' · pcs '+rp(renHS(it)):'')+'</div></td>'+
       '<td class="r rt">'+rp(renTot(it))+'</td></tr>';
   });
+  for(let f=Math.max(items.length,1);f<9;f++)h+='<tr class="rfill" aria-hidden="true"><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
   if(S.flash&&items.some(i=>i.id===S.flash))S.flash='';
   tb.innerHTML=h;
   // ---- baris baru ----
@@ -2339,6 +2362,7 @@ function renTotals(){
   if(!$('renSum'))return;
   $('renSK').textContent=sk?fmtQ(Math.round(sk*100)/100):'';$('renSS').textContent=ss?fmtQ(Math.round(ss*100)/100):'';
   $('renSum').textContent=rp(tot);$('renCnt').textContent=items.length?'· '+items.length+' barang':'';
+  if($('renSN')){$('renSN').textContent=items.length;$('renST').textContent=rp(tot);}
   // total per baris (kalau tabel tidak dirender ulang)
   document.querySelectorAll('#renBody tr[data-id]').forEach(tr=>{const it=items.find(i=>i.id===tr.dataset.id);if(it)tr.querySelector('.rt').textContent=rp(renTot(it));});
 }
