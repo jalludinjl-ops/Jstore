@@ -604,6 +604,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 .at{font-size:15px;font-weight:700}
 .ynav{display:flex;align-items:center;gap:4px}
 .ynav .iconbtn[disabled]{opacity:.25}
+.aysel{position:relative;font-size:14px;font-weight:700}
 .akp2{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px}
 .akp2 b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .abars{position:relative;display:flex;align-items:flex-end;gap:4px;border-bottom:1px solid var(--line2)}
@@ -2860,8 +2861,8 @@ function renderAn(force){
 function renderDiag(D){
   const el=$('tp_an_diag');if(!el)return;
   el.innerHTML='<div class="agrid">'+
-    '<div class="card acard full" id="anAll">'+anAllHTML(D)+'</div>'+
     '<div class="card acard full" id="anYr">'+anYearHTML(D)+'</div>'+
+    '<div class="card acard full" id="anAll">'+anAllHTML(D)+'</div>'+
     '<div class="card acard full" id="anCmp">'+anCmpHTML(D)+'</div>'+
     '<div class="card acard full" id="anVs">'+anVsHTML(D)+'</div>'+
   '</div>';
@@ -2885,7 +2886,7 @@ function anAllHTML(D){
       '<div class="aml">'+per.map(p=>'<div>'+p.y+'</div>').join('')+'</div>'+
       '<div class="sub" style="margin-top:8px">'+(per.some(p=>p.part)?'<i class="lg pt"></i> tidak penuh: '+per.filter(p=>p.part).map(p=>p.y+' ('+p.part+')').join(', ')+' · ▲▼ hanya antar tahun penuh':'')+(WIDEA()?'':' · angka dalam juta')+'</div>';
   }
-  return '<div class="hd"><b class="at">Semua tahun · '+ys[0]+'–'+ys[ys.length-1]+'</b>'+anSeg(m,[['o','Omzet'],['n','Net']],"anAllSetM")+'</div>'+
+  return '<div class="hd"><b class="at">Semua tahun · '+ys[0]+'–'+ys[ys.length-1]+'</b>'+anSeg(m,[['o','Omzet'],['n','Net profit']],"anAllSetM")+'</div>'+
     '<div class="akp2"><div><div class="sub">'+(m==='a'?'Rata-rata harian':'Total')+' '+ys[0]+'–'+ys[ys.length-1]+'</div><b data-cu="'+Math.round(grand)+'">'+rp(grand)+'</b></div>'+
     '<div><div class="sub">Tahun terbaik ('+(m==='o'?'omzet':'net')+' per bulan)</div><b>'+best.y+' · '+anFmt(best.avg,m)+'</b></div></div>'+
     '<div style="margin:10px 0 12px">'+anSeg(v,[['tot','Total/tahun'],['avg','Rata-rata/bulan'],['all','Semua bulan']],"anAllSetV")+'</div>'+body;
@@ -2934,7 +2935,7 @@ function anYearHTML(D){
   });
   const ay=avg>0?Math.min(H,avg/mx*H):0;
   const iy=D.ys.indexOf(y);
-  return '<div class="hd"><div class="ynav"><button class="iconbtn" '+(iy>0?'':'disabled ')+'onclick="anYearNav(-1)" aria-label="Tahun sebelumnya">'+ic('left')+'</button><b class="at">Tahun '+y+'</b><button class="iconbtn" '+(iy<D.ys.length-1?'':'disabled ')+'onclick="anYearNav(1)" aria-label="Tahun berikutnya">'+ic('right')+'</button></div>'+anSeg(m,[['o','Omzet'],['n','Net']],"anYearSetM")+'</div>'+
+  return '<div class="hd"><div class="ynav"><button class="iconbtn" '+(iy>0?'':'disabled ')+'onclick="anYearNav(-1)" aria-label="Tahun sebelumnya">'+ic('left')+'</button><b class="at">Tahun '+y+'</b><button class="iconbtn" '+(iy<D.ys.length-1?'':'disabled ')+'onclick="anYearNav(1)" aria-label="Tahun berikutnya">'+ic('right')+'</button></div>'+anSeg(m,[['o','Omzet'],['n','Net profit']],"anYearSetM")+'</div>'+
     '<div class="akp2"><div><div class="sub">'+(m==='o'?'Omzet':'Net profit')+' setahun'+(anPart(D,y)?' ('+anPart(D,y)+')':'')+'</div><b data-cu="'+Math.round(tot)+'">'+rp(tot)+'</b></div><div><div class="sub">Rata-rata per bulan</div><b>'+rp(avg)+'</b></div></div>'+
     '<div class="abars" style="height:'+(H+26)+'px;margin-top:12px">'+bars+(ay?'<div class="aavg" style="bottom:'+ay+'px"></div>':'')+'</div>'+
     '<div class="aml">'+(WIDEA()?MN:MN.map(s=>s[0])).map(s=>'<div>'+s+'</div>').join('')+'</div>'+
@@ -2944,8 +2945,18 @@ function anYearNav(d){const D=anData(),i=D.ys.indexOf(anCurY(D))+d;if(i<0||i>=D.
 function anYearSetM(m){S.anYM=m;$('anYr').innerHTML=anYearHTML(anData());}
 function fxCU(id){const e=$(id);if(e)e.querySelectorAll('[data-cu]').forEach(countUp);}
 // 3. tahun ini vs tahun lalu
+function anCmpYears(D){
+  let y=S.anCA||anCurY(D);if(D.ys.indexOf(y)<0)y=anCurY(D);
+  let p=S.anCB||y-1;if(D.ys.indexOf(p)<0||p===y)p=D.ys.indexOf(y-1)>=0?y-1:(D.ys.find(v=>v!==y)||y);
+  return [y,p];
+}
+function anYSel(cur,which,D){
+  return '<span class="pillbtn aysel'+(which==='A'?' dk':'')+'">'+cur+' '+ic('down')+'<select class="ysel" onchange="anCmpPick(\''+which+'\',+this.value)" aria-label="Pilih tahun">'+
+    D.ys.slice().reverse().map(v=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>Tahun '+v+'</option>').join('')+'</select></span>';
+}
+function anCmpPick(w,v){const D=anData();if(w==='A'){S.anCA=v;if(!S.anCBm)S.anCB=null;}else{S.anCB=v;S.anCBm=1;}$('anCmp').innerHTML=anCmpHTML(D);}
 function anCmpHTML(D){
-  const y=anCurY(D),p=y-1,m=S.anCM||'o',H=WIDEA()?190:150;
+  const yy=anCmpYears(D),y=yy[0],p=yy[1],m=S.anCM||'o',H=WIDEA()?190:150;
   const A=anMonths(D,y).map(x=>x?(m==='o'?x.omzet:x.net):null),B=anMonths(D,p).map(x=>x?(m==='o'?x.omzet:x.net):null);
   const mx=Math.max(1,...A.concat(B).filter(v=>v!==null).map(Math.abs));
   let bars='';
@@ -2955,7 +2966,7 @@ function anCmpHTML(D){
       '<div class="agw"><span class="gv g2">'+(b?anLbl(b,'o'):'')+'</span><div class="ab b2" style="height:'+hb+'px;--d:'+(i*40+20)+'ms"></div></div></div>';
   }
   const sa=A.reduce((s,v,i)=>s+(v===null?0:v),0),sb=B.reduce((s,v,i)=>s+(A[i]===null||v===null?0:v),0);
-  return '<div class="hd"><b class="at">'+y+' vs '+p+'</b>'+anSeg(m,[['o','Omzet'],['n','Net']],"anCmpSetM")+'</div>'+
+  return '<div class="hd"><div class="ynav" style="gap:8px">'+anYSel(y,'A',D)+'<b style="font-size:12px;color:var(--ink2)">VS</b>'+anYSel(p,'B',D)+'</div>'+anSeg(m,[['o','Omzet'],['n','Net profit']],"anCmpSetM")+'</div>'+
     '<div class="akp2"><div><div class="sub">'+y+(anPart(D,y)?' ('+anPart(D,y)+')':'')+'</div><b>'+rp(sa)+'</b></div><div><div class="sub">'+p+' periode sama</div><b style="color:var(--ink2)">'+rp(sb)+'</b> '+anPill(anPct(sa,sb))+'</div></div>'+
     '<div class="legend" style="margin-top:10px"><span><i style="background:var(--ink)"></i>'+y+'</span><span><i style="background:var(--bar2)"></i>'+p+'</span></div>'+
     '<div class="gscroll"><div><div class="abars ag" style="height:'+(H+30)+'px">'+bars+'</div><div class="aml" style="gap:6px">'+(WIDEA()?MN:MN.map(s=>s[0])).map(s=>'<div>'+s+'</div>').join('')+'</div></div></div>'+
