@@ -714,6 +714,46 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 @keyframes afade{from{opacity:0}}
 @keyframes apop{from{opacity:0;transform:scale(.3)}}
 @keyframes aup{from{opacity:0;transform:translateY(14px)}}
+/* ===== Kalkulator profit ===== */
+.callg{align-items:center}
+.kbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--ink);margin-left:2px;transition:transform .12s}
+.kbtn:active{transform:scale(.9)}
+.kbtn .ic{width:17px;height:17px}
+.kov{position:fixed;inset:0;z-index:110;background:rgba(12,12,14,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:16px}
+.kov.show{display:flex;animation:kfade .2s ease}
+.kpop{width:360px;max-width:100%;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:kin .28s cubic-bezier(.2,1.2,.4,1)}
+.khd{display:flex;align-items:center;justify-content:space-between}
+.khd b{font-size:16px;font-weight:800;display:flex;align-items:center;gap:7px}
+.khd b .ic{width:18px;height:18px}
+.ktb{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:14px;padding:4px;margin:12px 0;user-select:none;-webkit-user-select:none}
+.ktb .kind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);background:var(--ink);border-radius:11px;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.ktb button{position:relative;z-index:1;background:transparent!important;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);transition:color .25s,transform .12s;-webkit-tap-highlight-color:transparent}
+.ktb button:active{transform:scale(.94)}
+.ktb button .ic{width:18px;height:18px}
+.ktb button.on{color:var(--onink)}
+.kg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kbx{background:var(--soft);border-radius:12px;padding:6px 10px 4px;cursor:text}
+.kbx label{font-size:11px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap}
+.kbx .kip{display:flex;align-items:baseline;gap:3px}
+.kbx .kip span{font-size:11px;color:var(--ink3)}
+.kbx input{border:0;outline:0;background:transparent;font-size:16px;font-weight:800;width:100%;min-width:0;height:26px;padding:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.kchs{display:flex;gap:3px}
+.kchs b{font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;background:var(--card);color:var(--ink2);cursor:pointer}
+.kchs b.on{background:var(--ink);color:var(--onink)}
+.khero{margin-top:8px;background:var(--ink);color:var(--onink);border-radius:14px;padding:10px 14px}
+.khero .l{font-size:12px;opacity:.7}
+.khero .v{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;transition:transform .2s;transform-origin:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kmini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kmini div{background:var(--soft);border-radius:12px;padding:7px 10px;min-width:0}
+.kmini span{font-size:11px;color:var(--ink2);display:block}
+.kmini b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ktag{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px}
+.ktag.ok{background:var(--green);color:#fff}.ktag.lo{background:#fbb315;color:#412402}
+.ksec{display:none}.ksec.on{display:block;animation:kup .3s ease}
+@keyframes kfade{from{opacity:0}}
+@keyframes kin{from{opacity:0;transform:scale(.92) translateY(10px)}}
+@keyframes kup{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.kov.show,.kpop,.ksec.on{animation:none}.ktb .kind{transition:none}}
 </style>
 </head>
 <body>
@@ -785,7 +825,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 12;          // naikkan setiap index.html baru
+const APP_VER = 13;          // naikkan setiap index.html baru
 const SERVER_MIN = 9;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
@@ -1032,7 +1072,7 @@ const P={
   up:'<path d="M12 4v12M7 9l5-5 5 5M5 20h14"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
   bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>',
-  bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',chart:'<path d="M4 19h16"/><path d="M5 15l4.5-5 4 3.5L20 6"/>',
+  bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',chart:'<path d="M4 19h16"/><path d="M5 15l4.5-5 4 3.5L20 6"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',coin:'<ellipse cx="10" cy="7" rx="6" ry="3"/><path d="M4 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M10 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.6-2.4-2.9-5.5-3"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2M7 6H5a2 2 0 0 0 0 4h2"/>',
   low:'<path d="M7 7l10 10M17 9v8H9"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   avg:'<path d="M4 18l5-6 4 3 7-9"/>',
@@ -1149,7 +1189,7 @@ document.addEventListener('keydown',e=>{
   const el=e.target;if(!el||el.tagName!=='INPUT')return;
   if(/^(date|checkbox|radio|button|submit|file|month)$/.test(el.type)||el.classList.contains('sgi'))return;
   e.preventDefault();
-  const scope=el.closest('.lcard,.dedit,.ledit,.card,.aibox,.belbox,main')||document.body;
+  const scope=el.closest('.kpop,.lcard,.dedit,.ledit,.card,.aibox,.belbox,main')||document.body;
   const vis=x=>x.offsetParent!==null&&!x.disabled&&!x.readOnly&&!/^(date|checkbox|radio|button|file|month)$/.test(x.type)&&!x.classList.contains('sgi');
   const list=[...scope.querySelectorAll('input')].filter(vis),i=list.indexOf(el);
   if(i>=0&&i<list.length-1){const n=list[i+1];n.focus();try{n.select();}catch(_){}return;}
@@ -1817,7 +1857,7 @@ function renderCal(){
     '<div class="cnav"><button class="iconbtn" onclick="calNav(-1)" aria-label="Bulan sebelumnya">'+ic('left')+'</button>'+
     '<button class="iconbtn" onclick="calNav(1)" aria-label="Bulan berikutnya"'+(canNext?'':' style="opacity:.25;pointer-events:none"')+'>'+ic('right')+'</button></div></div>'+
     '<div class="cal">'+h+'</div>'+''+
-    '<div class="callg"><span><i style="background:var(--ink)"></i>sudah diinput</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--ink)"></i>belum</span><span><i style="box-shadow:0 0 0 1.5px var(--card),0 0 0 3px var(--ink);width:7px;height:7px;margin:1px"></i>dipilih</span></div>';
+    '<div class="callg"><span><i style="background:var(--ink)"></i>sudah diinput</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--ink)"></i>belum</span><span><i style="box-shadow:0 0 0 1.5px var(--card),0 0 0 3px var(--ink);width:7px;height:7px;margin:1px"></i>dipilih</span><button class="kbtn" onclick="openKalk()" aria-label="Kalkulator profit">'+ic('calc')+'</button></div>';
 }
 
 // tanggal yang sudah ada datanya: isi form dengan datanya supaya bisa diedit langsung
@@ -3080,6 +3120,76 @@ function anSelHTML(D,m){
     '</tbody><tfoot><tr><td>Total</td><td>'+anFmt(ta,m)+'</td><td>'+anFmt(tb,m)+'</td><td>'+(ta-tb>=0?'+':'-')+anFmt(Math.abs(ta-tb),m)+'</td><td class="sdc">'+anPill(anPct(ta,tb))+'</td></tr></tfoot></table></div>'+
     '<div class="sub" style="margin-top:6px">Total hanya membandingkan bulan yang sudah berjalan di '+y+'</div>';
 }
+
+// =====================================================
+// KALKULATOR PROFIT (pop up dari halaman Input)
+// =====================================================
+const KAL={t:0,v:{a1:'',a2:'',b1:'',b2:'35',c1:'',c2:'35'}};
+function openKalk(){
+  let ov=$('kalOv');
+  if(!ov){
+    ov=document.createElement('div');ov.className='kov';ov.id='kalOv';
+    ov.addEventListener('click',e=>{if(e.target===ov)closeKalk();});
+    const chs=f=>'<span class="kchs" data-f="'+f+'"><b>30</b><b>35</b><b>40</b></span>';
+    const rpb=(id,l)=>'<div class="kbx"><label>'+l+'</label><div class="kip"><span>Rp</span><input id="'+id+'" inputmode="numeric" autocomplete="off"></div></div>';
+    const pcb=(id)=>'<div class="kbx"><label>Profit Dari Jual'+chs(id)+'</label><div class="kip"><input id="'+id+'" inputmode="decimal" autocomplete="off" style="width:44px;flex:0 0 auto"><span>%</span></div></div>';
+    ov.innerHTML='<div class="kpop" role="dialog" aria-label="Kalkulator profit">'+
+      '<div class="khd"><b>'+ic('calc')+'Kalkulator Profit</b><button class="iconbtn" onclick="closeKalk()" aria-label="Tutup">'+ic('x')+'</button></div>'+
+      '<div class="ktb" id="kTb"><div class="kind" id="kInd"></div>'+
+        '<button type="button" onclick="kalTab(0)">'+ic('pct')+'Cek Margin</button>'+
+        '<button type="button" onclick="kalTab(1)">'+ic('coin')+'Cari Modal</button>'+
+        '<button type="button" onclick="kalTab(2)">'+ic('tag')+'Cari Harga Jual</button></div>'+
+      '<div class="ksec" id="kS0"><div class="kg2">'+rpb('kA1','Harga Jual')+rpb('kA2','Harga Beli')+'</div>'+
+        '<div class="khero"><div class="l">Profit</div><div class="v" id="kRa1">Rp0</div><span class="ktag" id="kRa4"></span></div>'+
+        '<div class="kmini"><div><span>Margin Dari Harga Jual</span><b id="kRa2">–</b></div><div><span>Markup Dari Modal</span><b id="kRa3">–</b></div></div></div>'+
+      '<div class="ksec" id="kS1"><div class="kg2">'+rpb('kB1','Target Profit')+pcb('kB2')+'</div>'+
+        '<div class="khero"><div class="l">Modal</div><div class="v" id="kRb2">Rp0</div></div>'+
+        '<div class="kmini"><div><span>Omzet Dibutuhkan</span><b id="kRb1">–</b></div><div><span>Profit</span><b id="kRb3">–</b></div></div></div>'+
+      '<div class="ksec" id="kS2"><div class="kg2">'+rpb('kC1','Harga Beli')+pcb('kC2')+'</div>'+
+        '<div class="khero"><div class="l">Harga Jual (Dibulatkan Ke Rp1.000)</div><div class="v" id="kRc2">Rp0</div></div>'+
+        '<div class="kmini"><div><span>Harga Pas</span><b id="kRc1">–</b></div><div><span>Profit Per Pcs</span><b id="kRc3">–</b></div></div></div>'+
+    '</div>';
+    document.body.appendChild(ov);
+    ['kA1','kA2','kB1','kC1'].forEach(id=>bindNum($(id),kalCalc,true));
+    ['kB2','kC2'].forEach(id=>{const el=$(id);
+      el.addEventListener('input',()=>{const v=el.value.replace(/[^\d,]/g,'').replace(/,(?=.*,)/g,'');if(v!==el.value)el.value=v;kalChips();kalCalc();});});
+    ov.querySelectorAll('.kbx').forEach(b=>b.addEventListener('click',e=>{if(e.target.tagName!=='B'&&e.target.tagName!=='INPUT')b.querySelector('input').focus();}));
+    ov.querySelectorAll('.kchs b').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',e=>{e.stopPropagation();const el=$(b.parentNode.dataset.f);el.value=b.textContent;kalChips();kalCalc();});});
+  }
+  const V=KAL.v;[['kA1','a1'],['kA2','a2'],['kB1','b1'],['kC1','c1']].forEach(p=>{$(p[0]).value=V[p[1]]||'';$(p[0]).dataset.f='';});
+  $('kB2').value=V.b2;$('kC2').value=V.c2;
+  kalTab(KAL.t,true);kalChips();kalCalc();
+  ov.classList.add('show');
+  if(!PHONE)setTimeout(()=>{const f=$(['kA1','kB1','kC1'][KAL.t]);if(f)f.focus();},60);
+}
+function closeKalk(){
+  const ov=$('kalOv');if(!ov)return;
+  if(document.activeElement&&ov.contains(document.activeElement))document.activeElement.blur();
+  const V=KAL.v;V.a1=$('kA1').value;V.a2=$('kA2').value;V.b1=$('kB1').value;V.b2=$('kB2').value;V.c1=$('kC1').value;V.c2=$('kC2').value;
+  ov.classList.remove('show');calcTip(null);
+}
+function kalTab(k,quiet){
+  KAL.t=k;
+  document.querySelectorAll('#kTb button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  $('kInd').style.transform='translateX('+(k*100)+'%)';
+  [0,1,2].forEach(i=>$('kS'+i).classList.toggle('on',i===k));
+  if(!quiet&&!PHONE){const f=$(['kA1','kB1','kC1'][k]);if(f)f.focus();}
+}
+function kalChips(){document.querySelectorAll('#kalOv .kchs').forEach(c=>{const v=$(c.dataset.f).value;c.querySelectorAll('b').forEach(b=>b.classList.toggle('on',b.textContent===v));});}
+function kalSet(id,t){const el=$(id);if(!el||el.textContent===t)return;el.textContent=t;if(RM)return;el.style.transform='scale(1.04)';setTimeout(()=>{el.style.transform='';},160);}
+function kalCalc(){
+  const pc=v=>(Math.round(v*10)/10).toLocaleString('id-ID')+'%',P=id=>parseQty($(id).value)/100;
+  const j=parseAmount($('kA1').value),b=parseAmount($('kA2').value),p=j-b,m=j?p/j*100:0;
+  kalSet('kRa1',rp(p));$('kRa2').textContent=j?pc(m):'–';$('kRa3').textContent=b?pc(p/b*100):'–';
+  const tg=$('kRa4');if(j&&b){tg.textContent=m>=35?'Di Atas Patokan 35%':'Di Bawah Patokan 35%';tg.className='ktag '+(m>=35?'ok':'lo');}else{tg.textContent='';tg.className='ktag';}
+  const t=parseAmount($('kB1').value),q=P('kB2');
+  if(q>0&&q<1){const o=t/q;kalSet('kRb2',rp(o-t));$('kRb1').textContent=rp(o);$('kRb3').textContent=rp(t);}
+  else{kalSet('kRb2','–');$('kRb1').textContent=$('kRb3').textContent='–';}
+  const c=parseAmount($('kC1').value),r=P('kC2');
+  if(r>=0&&r<1){const h=c/(1-r),hb=Math.ceil(h/1000)*1000;kalSet('kRc2',rp(hb));$('kRc1').textContent=rp(h);$('kRc3').textContent=rp(hb-c)+' · '+pc(hb?(hb-c)/hb*100:0);}
+  else{kalSet('kRc2','–');$('kRc1').textContent=$('kRc3').textContent='–';}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('kalOv')&&$('kalOv').classList.contains('show'))closeKalk();});
 
 // ---- export / import ----
 function exportCsv(){
