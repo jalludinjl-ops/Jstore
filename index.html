@@ -218,8 +218,8 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .cyr b{color:var(--ink);font-weight:600}
 .cnav{display:flex;gap:2px}
 .cnav .iconbtn{color:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;align-content:start}
-.cal .cdn{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:5px;row-gap:8px;align-content:start}
+.cal .cdn{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 4px}
 .cd{width:30px;height:30px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);transition:transform .12s}
 .cd:active{transform:scale(.9)}
 .cd.has{background:var(--ink);color:var(--onink);box-shadow:none}
@@ -271,7 +271,7 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
   /* Kalender tidak ikut meregang mengikuti tinggi riwayat transaksi di kolom kanan. */
   .calbox{height:auto;align-self:start}
   .cd{width:34px;height:34px;font-size:12px}
-  .cal{flex:none;align-content:start;row-gap:4px}
+  .cal{flex:none;align-content:start}
 }
 .ftitle{font-size:13px;font-weight:700;text-align:center}
 .hist .hr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -826,7 +826,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 15;          // naikkan setiap index.html baru
+const APP_VER = 16;          // naikkan setiap index.html baru
 const SERVER_MIN = 10;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
