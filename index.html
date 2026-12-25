@@ -267,10 +267,11 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .iform .btn{padding:12px 0}
 .iform{min-width:0}
 @media (min-width:700px){
-  .iside{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:stretch}
-  .calbox{height:100%}
+  .iside{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:start}
+  /* Kalender tidak ikut meregang mengikuti tinggi riwayat transaksi di kolom kanan. */
+  .calbox{height:auto;align-self:start}
   .cd{width:34px;height:34px;font-size:12px}
-  .cal{flex:1;align-content:space-evenly}
+  .cal{flex:none;align-content:start;row-gap:4px}
 }
 .ftitle{font-size:13px;font-weight:700;text-align:center}
 .hist .hr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -825,7 +826,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 14;          // naikkan setiap index.html baru
+const APP_VER = 15;          // naikkan setiap index.html baru
 const SERVER_MIN = 10;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
@@ -1879,7 +1880,15 @@ function fillForm(){
 function histRow(k,v,act){return '<div class="hr"><span class="k">'+k+'</span><span class="v">'+v+'</span>'+(act||'')+'</div>';}
 // Riwayat luar toko: satu transaksi langsung menjadi formulir; beberapa transaksi dikelompokkan per tanggal.
 function luarForDate(){const m=monthOf(S.luarMonth+'-01');return m?(m.luar.entries||[]).filter(e=>e.date===S.luarDate):[];}
-function openInEdit(id){S.luarEditId=id||'';const e=luarForDate().find(x=>x.id===S.luarEditId);if(e)fillLuarForm(e);renderHist();}
+function openInEdit(id){
+  S.luarEditId=id||'';
+  const e=luarForDate().find(x=>x.id===S.luarEditId);
+  if(e)fillLuarForm(e);
+  renderHist();
+  // Arahkan kembali ke form editable tanpa berpindah halaman.
+  const formTop=$('dayLabel');
+  if(formTop&&formTop.scrollIntoView)formTop.scrollIntoView({behavior:'smooth',block:'center'});
+}
 function renderHist(){
   const el=$('histCard');if(!el)return;
   const m=monthOf(S.luarMonth+'-01');
