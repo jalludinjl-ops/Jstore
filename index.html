@@ -219,6 +219,8 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .cnav{display:flex;gap:2px}
 .cnav .iconbtn{color:var(--ink)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;align-content:start}
+/* Kalender Luar Toko: jangan meregangkan jarak baris saat panel kanan lebih tinggi */
+.calbox.luarcal .cal{flex:0 0 auto;align-content:start}
 .cal .cdn{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 2px}
 .cd{width:30px;height:30px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);transition:transform .12s}
 .cd:active{transform:scale(.9)}
@@ -1778,7 +1780,7 @@ function buildInput(){
   '<div class="msg" id="inMsg"></div>'+
   (toko?'':'<div class="card bd hist" id="histCard"></div>');
 
-  $('pInput').innerHTML='<div class="iside"><div class="card bd calbox" id="calCard"></div><div class="cols iform">'+form+'</div></div>';
+  $('pInput').innerHTML='<div class="iside"><div class="card bd calbox'+(toko?'':' luarcal')+'" id="calCard"></div><div class="cols iform">'+form+'</div></div>';
 
   ['inOmz','inDis','inBon','inExp'].forEach(id=>bindNum($(id),()=>{S.formDirty=true;updatePreview();},id==='inOmz'));
   if($('inNote'))$('inNote').addEventListener('input',()=>{S.formDirty=true;});
