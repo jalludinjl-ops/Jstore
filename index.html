@@ -826,7 +826,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 18;          // naikkan setiap index.html baru
+const APP_VER = 19;          // naikkan setiap index.html baru
 const SERVER_MIN = 10;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
@@ -1818,9 +1818,28 @@ function calNav(d){
 }
 function stepEmp(d){S.emp=Math.max(0,S.emp+d);S.empTouched=true;S.formDirty=true;$('empV').textContent=S.emp;}
 
+// Dashboard dan Input memakai data sumber yang sama. Saat cache getMonth tertinggal
+// (misalnya perangkat sempat offline), gabungkan entri luar toko dari cache Dashboard
+// yang lebih baru berdasarkan ID, tanpa menggandakan transaksi.
+function mergeLuarFromDashboard(m){
+  if(!m||!m.luar)return m;
+  const candidates=[];
+  if(S.dash&&S.dash.cur)candidates.push(S.dash.cur);
+  cachedAll('jst2:getDashboard:').forEach(x=>{if(x&&x.cur)candidates.push(x.cur);});
+  cachedAll('jst2:getMonth:').forEach(x=>{if(x)candidates.push(x);});
+  const byId=new Map((m.luar.entries||[]).map(e=>[String(e.id),e]));
+  candidates.forEach(x=>{
+    if(!x||x.branch!==m.branch||x.month!==m.month||!x.luar)return;
+    (x.luar.entries||[]).forEach(e=>{if(e&&e.id!=null&&!byId.has(String(e.id)))byId.set(String(e.id),e);});
+  });
+  m.luar.entries=Array.from(byId.values());
+  recalcMonth(m);
+  return m;
+}
 function loadInputData(tok){
   const months=[...new Set([S.calMonth,S.inDate.slice(0,7),S.luarMonth])];
   months.forEach(m=>load('getMonth',[S.branch,m],(d,cached)=>{
+    d=mergeLuarFromDashboard(d);
     const k=S.branch+'|'+m;S.months[k]=d;if(!cached)S.fresh[k]=true;
     if(tok===S.tok&&S.page==='input'){if(!cached&&!S.formDirty)S.formKey='';updateInputData();}
   }));
@@ -1846,7 +1865,7 @@ function renderCal(){
   let h=['S','S','R','K','J','S','M'].map(n=>'<div class="cdn">'+n+'</div>').join('')+'<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){
     const k=mk+'-'+String(d).padStart(2,'0'),x=m?m.days[d-1]:null;
-    const luarEntries=m&&m.luar?m.luar.entries.filter(e=>e.date===k):[];
+    const luarEntries=m&&m.luar?(m.luar.entries||[]).filter(e=>luarDateKey(e.date)===k):[];
     const on=S.inMode==='toko'?k===S.inDate:k===S.luarDate;
     h+='<button class="cd'+(S.inMode==='toko'?(dayHasData(x)?' has':''):(luarEntries.length?' has':''))+(k===S.today?' tdy':'')+(on?' on':'')+(on&&S.calPop===k?' pop':'')+'"'+(k>S.today?' disabled':'')+' onclick="'+(S.inMode==='toko'?'selectDay':'selectLuarDay')+'(\''+k+'\')" aria-label="'+dateLong(k)+'">'+d+'</button>';
   }
