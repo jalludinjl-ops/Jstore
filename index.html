@@ -826,7 +826,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 16;          // naikkan setiap index.html baru
+const APP_VER = 17;          // naikkan setiap index.html baru
 const SERVER_MIN = 10;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
@@ -1879,7 +1879,11 @@ function fillForm(){
 
 function histRow(k,v,act){return '<div class="hr"><span class="k">'+k+'</span><span class="v">'+v+'</span>'+(act||'')+'</div>';}
 // Riwayat luar toko: satu transaksi langsung menjadi formulir; beberapa transaksi dikelompokkan per tanggal.
-function luarForDate(){const m=monthOf(S.luarMonth+'-01');return m?(m.luar.entries||[]).filter(e=>e.date===S.luarDate):[];}
+function luarForDate(){
+  const m=monthOf(S.luarMonth+'-01');
+  const key=String(S.luarDate||'').slice(0,10);
+  return m?(m.luar.entries||[]).filter(e=>String(e.date||'').slice(0,10)===key):[];
+}
 function openInEdit(id){
   S.luarEditId=id||'';
   const e=luarForDate().find(x=>x.id===S.luarEditId);
@@ -1990,7 +1994,11 @@ function saveInput(){
     S.luarEditId='';S.formDirty=false;
     ['inOmz','inDis','inBon','inExp'].forEach(id=>{$(id).value='0';$(id).dataset.f='';$(id).classList.remove('expr');});
     $('inKet').value='';$('saveBtn').textContent='SIMPAN';updatePreview();
-    inMsg('✓ '+(item.id?'Tersimpan':'Tersimpan'),true);saveFx();
+    // Ambil ulang bulan dari server setelah antrean penyimpanan dimulai.
+    // Ini memastikan riwayat tanggal terpilih ikut terisi walau cache bulan sebelumnya kosong/usang.
+    updateInputData();
+    loadInputData(S.tok);
+    inMsg('✓ Tersimpan',true);saveFx();
   }
 }
 function saveFx(){
