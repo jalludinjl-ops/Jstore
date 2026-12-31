@@ -218,8 +218,8 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .cyr b{color:var(--ink);font-weight:600}
 .cnav{display:flex;gap:2px}
 .cnav .iconbtn{color:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:5px;row-gap:8px;align-content:start}
-.cal .cdn{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;align-content:start}
+.cal .cdn{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 2px}
 .cd{width:30px;height:30px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);transition:transform .12s}
 .cd:active{transform:scale(.9)}
 .cd.has{background:var(--ink);color:var(--onink);box-shadow:none}
@@ -267,11 +267,10 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .iform .btn{padding:12px 0}
 .iform{min-width:0}
 @media (min-width:700px){
-  .iside{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:start}
-  /* Kalender tidak ikut meregang mengikuti tinggi riwayat transaksi di kolom kanan. */
-  .calbox{height:auto;align-self:start}
+  .iside{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:stretch}
+  .calbox{height:100%}
   .cd{width:34px;height:34px;font-size:12px}
-  .cal{flex:none;align-content:start}
+  .cal{flex:1;align-content:space-evenly}
 }
 .ftitle{font-size:13px;font-weight:700;text-align:center}
 .hist .hr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -826,8 +825,8 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 19;          // naikkan setiap index.html baru
-const SERVER_MIN = 10;        // versi Code.gs minimal yang dibutuhkan app ini
+const APP_VER = 13;          // naikkan setiap index.html baru
+const SERVER_MIN = 9;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
 (function readKeyFromUrl(){
@@ -931,7 +930,7 @@ function flush(){
     (res||[]).forEach(r=>{if(!r.ok&&/Aksi tidak dikenal/.test(r.error||'')){old++;return;}sent[r.id]=1;if(!r.ok)bad.push(r.error);});
     OB=OB.filter(o=>!sent[o.id]);saveOB();
     OB_BUSY=false;syncBadge();
-    if(old){showStatus('⚠️ Apps Script di server masih versi lama. '+old+' data disimpan dulu di perangkat ini dan akan terkirim otomatis setelah Code_v10 di-deploy (Manage deployments → New version).');clearTimeout(OB_RETRY);OB_RETRY=setTimeout(flush,30000);return;}
+    if(old){showStatus('⚠️ Apps Script di server masih versi lama. '+old+' data disimpan dulu di perangkat ini dan akan terkirim otomatis setelah Code_v9 di-deploy (Manage deployments → New version).');clearTimeout(OB_RETRY);OB_RETRY=setTimeout(flush,30000);return;}
     if(bad.length)showStatus('⚠️ Sebagian data ditolak server: '+bad[0]);
     if(OB.length)flush();else refresh();   // semua terkirim → ambil data terbaru
   }).catch(e=>{
@@ -974,8 +973,8 @@ function applyMonthOps(m){
       case 'deleteIncome':{const r=findInc(o.args[0]);if(r){r[0].incomes.splice(r[1],1);touched=true;}}break;
       case 'setDayField':if(a.branch===m.branch&&inMonth(a.date)){const x=normDay(dayOf(a.date));if(a.field==='note')x.note=a.value||'';else{x[a.field]=Number(a.value||0);if(FK[a.field])x[FK[a.field]]=a.f||'';}touched=true;}break;
       case 'deleteDay':if(o.args[0]===m.branch&&inMonth(o.args[1])){const x=dayOf(o.args[1]);Object.assign(x,{incomes:[],omzet:0,discount:0,expense:0,bonus:0,emp:0,note:'',discountF:'',expenseF:'',bonusF:''});touched=true;}break;
-      case 'addLuar':if(a.branch===m.branch&&a.month===m.month&&!m.luar.entries.some(e=>e.id===a.id)){m.luar.entries.push({id:a.id,date:a.date||m.month+'-01',ket:a.ket||'',amount:a.amount,discount:a.discount||0,bonus:a.bonus||0,expense:a.expense||0});touched=true;}break;
-      case 'updateLuar':{const i=m.luar.entries.findIndex(e=>e.id===a.id);if(i>=0){if(!a.amount)m.luar.entries.splice(i,1);else Object.assign(m.luar.entries[i],{date:a.date||m.luar.entries[i].date,ket:a.ket||'',amount:a.amount,discount:a.discount||0,bonus:a.bonus||0,expense:a.expense||0});touched=true;}}break;
+      case 'addLuar':if(a.branch===m.branch&&a.month===m.month&&!m.luar.entries.some(e=>e.id===a.id)){m.luar.entries.push({id:a.id,ket:a.ket||'',amount:a.amount,discount:a.discount||0,bonus:a.bonus||0,expense:a.expense||0});touched=true;}break;
+      case 'updateLuar':{const i=m.luar.entries.findIndex(e=>e.id===a.id);if(i>=0){if(!a.amount)m.luar.entries.splice(i,1);else Object.assign(m.luar.entries[i],{ket:a.ket||'',amount:a.amount,discount:a.discount||0,bonus:a.bonus||0,expense:a.expense||0});touched=true;}}break;
       case 'deleteLuar':{const i=m.luar.entries.findIndex(e=>e.id===o.args[0]);if(i>=0){m.luar.entries.splice(i,1);touched=true;}}break;
       case 'setTarget':if(o.args[0]===m.branch&&o.args[1]===m.month){const v=Number(o.args[2]||0);m.target.custom=!!v;m.target.monthly=v||m.target.monthly;m.target.daily=m.target.monthly/m.daysInMonth;touched=true;}break;
     }
@@ -1203,7 +1202,7 @@ document.addEventListener('keydown',e=>{
 // =====================================================
 const S={belTab:'rekap',dbTab:'jual',ren:{},renDate:'',renNew:null,prod:null,prodQ:'',flash:'',enter:'',popKey:'',calPop:'',bel:{},belMonth:'',belYear:0,belNew:{bon:false,done:false},branch:'Blok F',page:'dash',tok:0,today:'',month:'',
   dash:null,dashMode:'o',dashSel:null,recOpen:false,tgtOpen:false,starOpen:false,
-  inMode:'toko',inDate:'',luarMonth:'',luarDate:'',luarEditId:'',emp:0,empTouched:false,months:{},
+  inMode:'toko',inDate:'',luarMonth:'',emp:0,empTouched:false,months:{},
   fresh:{},formKey:'',formDirty:false,inEdit:false,dbMonth:null,dbEdit:false,dbSel:null,years:{},yearView:0,yMode:'o',yOpen:false,cMode:'o',cOpen:false,vsA:'',vsB:''};
 try{const b=localStorage.getItem('jstore_branch');if(b==='Blok F'||b==='Blok B')S.branch=b;}catch(e){}
 
@@ -1808,38 +1807,18 @@ function selectDay(k){
   if(modeChange)buildInput();else{S.formKey='';S.formDirty=false;updateInputData();}
   loadInputData(S.tok);
 }
-function selectStar(){S.inMode='luar';S.luarMonth=S.calMonth;if(!S.luarDate||S.luarDate.slice(0,7)!==S.calMonth)S.luarDate=S.today.slice(0,7)===S.calMonth?S.today:S.calMonth+'-01';S.luarEditId='';buildInput();loadInputData(S.tok);}
-function selectLuarDay(k){if(k>S.today)return;S.inMode='luar';S.luarDate=k;S.luarMonth=k.slice(0,7);S.luarEditId='';S.formDirty=false;updateInputData();}
+function selectStar(){S.inMode='luar';S.luarMonth=S.calMonth;S.inEdit=false;buildInput();loadInputData(S.tok);}
 function calNav(d){
   const m=shiftMonth(S.calMonth,d);if(m>S.today.slice(0,7))return;
   S.calMonth=m;S.inEdit=false;
-  if(S.inMode==='luar'){S.luarMonth=m;S.luarDate=m+'-01';S.luarEditId='';}
+  if(S.inMode==='luar'){S.luarMonth=m;}
   updateInputData();loadInputData(S.tok);
 }
 function stepEmp(d){S.emp=Math.max(0,S.emp+d);S.empTouched=true;S.formDirty=true;$('empV').textContent=S.emp;}
 
-// Dashboard dan Input memakai data sumber yang sama. Saat cache getMonth tertinggal
-// (misalnya perangkat sempat offline), gabungkan entri luar toko dari cache Dashboard
-// yang lebih baru berdasarkan ID, tanpa menggandakan transaksi.
-function mergeLuarFromDashboard(m){
-  if(!m||!m.luar)return m;
-  const candidates=[];
-  if(S.dash&&S.dash.cur)candidates.push(S.dash.cur);
-  cachedAll('jst2:getDashboard:').forEach(x=>{if(x&&x.cur)candidates.push(x.cur);});
-  cachedAll('jst2:getMonth:').forEach(x=>{if(x)candidates.push(x);});
-  const byId=new Map((m.luar.entries||[]).map(e=>[String(e.id),e]));
-  candidates.forEach(x=>{
-    if(!x||x.branch!==m.branch||x.month!==m.month||!x.luar)return;
-    (x.luar.entries||[]).forEach(e=>{if(e&&e.id!=null&&!byId.has(String(e.id)))byId.set(String(e.id),e);});
-  });
-  m.luar.entries=Array.from(byId.values());
-  recalcMonth(m);
-  return m;
-}
 function loadInputData(tok){
   const months=[...new Set([S.calMonth,S.inDate.slice(0,7),S.luarMonth])];
   months.forEach(m=>load('getMonth',[S.branch,m],(d,cached)=>{
-    d=mergeLuarFromDashboard(d);
     const k=S.branch+'|'+m;S.months[k]=d;if(!cached)S.fresh[k]=true;
     if(tok===S.tok&&S.page==='input'){if(!cached&&!S.formDirty)S.formKey='';updateInputData();}
   }));
@@ -1865,17 +1844,16 @@ function renderCal(){
   let h=['S','S','R','K','J','S','M'].map(n=>'<div class="cdn">'+n+'</div>').join('')+'<div></div>'.repeat(first);
   for(let d=1;d<=dim;d++){
     const k=mk+'-'+String(d).padStart(2,'0'),x=m?m.days[d-1]:null;
-    const luarEntries=m&&m.luar?(m.luar.entries||[]).filter(e=>luarDateKey(e.date)===k):[];
-    const on=S.inMode==='toko'?k===S.inDate:k===S.luarDate;
-    h+='<button class="cd'+(S.inMode==='toko'?(dayHasData(x)?' has':''):(luarEntries.length?' has':''))+(k===S.today?' tdy':'')+(on?' on':'')+(on&&S.calPop===k?' pop':'')+'"'+(k>S.today?' disabled':'')+' onclick="'+(S.inMode==='toko'?'selectDay':'selectLuarDay')+'(\''+k+'\')" aria-label="'+dateLong(k)+'">'+d+'</button>';
+    const on=S.inMode==='toko'&&k===S.inDate;
+    h+='<button class="cd'+(dayHasData(x)?' has':'')+(k===S.today?' tdy':'')+(on?' on':'')+(on&&S.calPop===k?' pop':'')+'"'+(k>S.today?' disabled':'')+' onclick="selectDay(\''+k+'\')" aria-label="'+dateLong(k)+'">'+d+'</button>';
   }
   const lc=m&&m.luar?m.luar.count:0;
-  h+='<button class="cd'+(S.inMode==='luar'?' on':'')+'" onclick="selectStar()" aria-label="Pemasukan luar toko">'+ic('star')+'</button>';
+  h+='<button class="cd'+(lc?' has':'')+(S.inMode==='luar'?' on':'')+'" onclick="selectStar()" aria-label="Pemasukan luar toko">'+ic('star')+'</button>';
   const canNext=shiftMonth(mk,1)<=S.today.slice(0,7);
-  const toko=S.inMode==='toko',sel=toko?S.inDate.slice(0,7)===mk:S.luarDate.slice(0,7)===mk,chosen=toko?S.inDate:S.luarDate;
+  const toko=S.inMode==='toko',sel=toko&&S.inDate.slice(0,7)===mk;
   el.innerHTML=
-    '<div class="chead"><div class="cbig">'+(sel?+chosen.slice(8,10):'–')+'</div>'+
-    '<div class="cmeta"><div class="cmo">'+MF[mo-1].toUpperCase()+'</div><div class="cyr">'+y+(sel?' · <b>'+HF[dow(chosen)]+'</b>':(toko?'':' · <b>Luar toko</b>'))+'</div></div>'+
+    '<div class="chead"><div class="cbig">'+(toko?(sel?+S.inDate.slice(8,10):'–'):ic('star'))+'</div>'+
+    '<div class="cmeta"><div class="cmo">'+MF[mo-1].toUpperCase()+'</div><div class="cyr">'+y+(toko&&sel?' · <b>'+HF[dow(S.inDate)]+'</b>':(toko?'':' · <b>Luar toko</b>'))+'</div></div>'+
     '<div class="cnav"><button class="iconbtn" onclick="calNav(-1)" aria-label="Bulan sebelumnya">'+ic('left')+'</button>'+
     '<button class="iconbtn" onclick="calNav(1)" aria-label="Bulan berikutnya"'+(canNext?'':' style="opacity:.25;pointer-events:none"')+'>'+ic('right')+'</button></div></div>'+
     '<div class="cal">'+h+'</div>'+''+
@@ -1897,71 +1875,23 @@ function fillForm(){
 }
 
 function histRow(k,v,act){return '<div class="hr"><span class="k">'+k+'</span><span class="v">'+v+'</span>'+(act||'')+'</div>';}
-// Riwayat luar toko: satu transaksi langsung menjadi formulir; beberapa transaksi dikelompokkan per tanggal.
-function luarDateKey(v){
-  if(v==null)return '';
-  if(v instanceof Date&&!isNaN(v))return [v.getFullYear(),String(v.getMonth()+1).padStart(2,'0'),String(v.getDate()).padStart(2,'0')].join('-');
-  const s=String(v).trim();
-  const iso=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if(iso)return iso[1]+'-'+String(iso[2]).padStart(2,'0')+'-'+String(iso[3]).padStart(2,'0');
-  const d=new Date(s);
-  return isNaN(d)?'':[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-}
-function luarForDate(){
-  const m=monthOf(S.luarMonth+'-01');
-  const key=luarDateKey(S.luarDate);
-  return m?(m.luar.entries||[]).filter(e=>luarDateKey(e.date)===key):[];
-}
-function openLuarMonthEntry(id){
-  const m=monthOf(S.luarMonth+'-01');
-  const e=m&&(m.luar.entries||[]).find(x=>String(x.id)===String(id));
-  if(!e)return;
-  const d=luarDateKey(e.date);
-  if(d){S.luarDate=d;S.calMonth=d.slice(0,7);}
-  S.luarEditId=e.id;S.formDirty=false;fillLuarForm(e);renderCal();renderHist();
-  const top=$('dayLabel');if(top&&top.scrollIntoView)top.scrollIntoView({behavior:'smooth',block:'center'});
-}
-function openInEdit(id){
-  S.luarEditId=id||'';
-  const e=luarForDate().find(x=>x.id===S.luarEditId);
-  if(e)fillLuarForm(e);
-  renderHist();
-  // Arahkan kembali ke form editable tanpa berpindah halaman.
-  const formTop=$('dayLabel');
-  if(formTop&&formTop.scrollIntoView)formTop.scrollIntoView({behavior:'smooth',block:'center'});
-}
+// riwayat luar toko (★): bisa diisi berkali-kali, jadi tetap berupa daftar
 function renderHist(){
   const el=$('histCard');if(!el)return;
   const m=monthOf(S.luarMonth+'-01');
   let h='<div class="hd" style="margin-bottom:2px"><span style="font-size:14px;font-weight:700">'+ic('star')+' Riwayat luar toko · '+mLong(S.luarMonth)+'</span></div>';
   if(!m){el.innerHTML=h+'<div class="sub" style="padding:8px 0">Memuat data...</div>';return;}
-  const entries=luarForDate();
-  if(!entries.length){
-    const all=(m.luar&&m.luar.entries)||[];
-    if(!all.length){el.innerHTML=h+'<div class="sub" style="padding:8px 0">Belum ada transaksi pada '+dateLong(S.luarDate)+'. Isi formulir di atas untuk menambahkan pemasukan.</div>';return;}
-    const sorted=all.slice().sort((a,b)=>luarDateKey(b.date).localeCompare(luarDateKey(a.date)));
-    h+='<div class="sub" style="padding:7px 0">Tidak ada transaksi pada '+dateLong(S.luarDate)+'. Riwayat bulan ini:</div>';
-    let last='';
-    sorted.forEach((e,i)=>{const d=luarDateKey(e.date)||S.luarMonth+'-01';if(d!==last){h+='<div class="sub" style="font-weight:700;margin:8px 0 3px">'+dateLong(d)+'</div>';last=d;}h+='<div class="hr"><span class="k">'+esc(e.ket||('Transaksi '+(i+1)))+'</span><span class="v"><b>'+rp(e.amount)+'</b></span><button class="iconbtn" onclick="openLuarMonthEntry(\''+String(e.id)+'\')" aria-label="Buka transaksi">'+ic('edit')+'</button></div>';});
-    el.innerHTML=h;return;
-  }
-  if(entries.length===1){const e=entries[0];if(!S.formDirty){S.luarEditId=e.id;el.innerHTML='';fillLuarForm(e);}el.innerHTML='<button class="btn2" style="width:100%;margin-top:8px" onclick="newLuarEntry()">'+ic('plus')+' Tambah transaksi pada tanggal ini</button>';return;}
-  if(S.luarEditId&&!entries.some(x=>x.id===S.luarEditId))S.luarEditId='';
-  const total=entries.reduce((a,e)=>a+Number(e.amount||0),0),profit=total*.35,cut=entries.reduce((a,e)=>a+Number(e.discount||0)+Number(e.bonus||0)+Number(e.expense||0),0);
-  h+='<div class="card bd" style="padding:10px"><div class="hd"><b>'+dateLong(S.luarDate)+'</b><span class="sub">'+entries.length+' transaksi</span></div><div class="val" style="font-size:24px">'+rp(total)+'</div>'+(S.luarEditId?'<div class="sub" style="margin-top:4px;color:var(--green)">Edit dipilih · ubah formulir di atas</div>':'');
-  entries.forEach((e,i)=>{h+='<div class="hr"><span class="k">'+esc(e.ket||('Transaksi '+(i+1)))+'</span><span class="v"><b>'+rp(e.amount)+'</b></span><button class="iconbtn" onclick="openInEdit(\''+e.id+'\')" aria-label="Edit">'+ic('edit')+'</button><button class="iconbtn red" onclick="delLuar(this,\''+e.id+'\',\'in\')" aria-label="Hapus">'+ic('trash')+'</button></div>';});
-  h+='<div class="tot2"><span>Profit '+rp(profit)+'</span><span>Net profit '+rp(profit-cut)+'</span></div></div><button class="btn2" style="width:100%;margin-top:8px" onclick="newLuarEntry()">'+ic('plus')+' Tambah transaksi</button>';
+  if(S.inEdit){el.innerHTML='<div class="ftitle" style="text-align:left;margin-bottom:4px">'+ic('star')+' Edit luar toko · '+mLong(S.luarMonth)+'</div>'+luarEditorHTML(m,'in');bindLuarEditor(el);return;}
+  const L=m.luar;
+  if(!L.entries.length){el.innerHTML=h+'<div class="sub" style="padding:8px 0">Belum ada pemasukan luar toko bulan ini.</div>';return;}
+  L.entries.forEach(e=>{
+    h+=histRow(esc(e.ket||'Tanpa keterangan'),'<b>'+rp(e.amount)+'</b>'+((e.discount||e.bonus||e.expense)?'<div class="sub">Diskon '+rp(e.discount)+' · Bonus '+rp(e.bonus)+' · Pengeluaran '+rp(e.expense)+'</div>':''),
+      '<button class="iconbtn" onclick="openInEdit()" aria-label="Edit">'+ic('edit')+'</button><button class="iconbtn red" onclick="delLuar(this,\''+e.id+'\',\'in\')" aria-label="Hapus">'+ic('trash')+'</button>');
+  });
+  h+='<div class="tot2"><span>Total '+rp(L.omzet)+'</span><span>Net profit '+rp(L.net)+'</span></div>';
   el.innerHTML=h;
 }
-function fillLuarForm(e){
-  if(!$('inOmz'))return;
-  S.formDirty=false;S.luarEditId=e.id;$('inOmz').value=fmtIn(e.amount);$('inOmz').dataset.f='';$('inKet').value=e.ket||'';
-  setNum($('inDis'),e.discount||0);setNum($('inBon'),e.bonus||0);setNum($('inExp'),e.expense||0);
-  $('saveBtn').textContent='SIMPAN PERUBAHAN';$('delDayBtn').classList.remove('hide');$('delDayBtn').innerHTML=ic('trash')+' Hapus transaksi';
-  $('dayLabel').innerHTML=ic('star')+' '+dateLong(S.luarDate)+' · <b style="color:var(--green)">sudah ada data</b>';
-  updatePreview();
-}
-function newLuarEntry(){S.formDirty=false;S.luarEditId='';['inOmz','inDis','inBon','inExp'].forEach(id=>{if($(id)){ $(id).value='0';$(id).dataset.f='';}});$('inKet').value='';$('saveBtn').textContent='SIMPAN';$('delDayBtn').classList.add('hide');updatePreview();}
+function openInEdit(){S.inEdit=true;renderHist();}
 
 function updateInputData(){
   if(!$('calCard'))return;
@@ -1973,10 +1903,7 @@ function updateInputData(){
     if(!$('saveBtn').classList.contains('okb'))$('saveBtn').textContent=ex?'SIMPAN PERUBAHAN':'SIMPAN';
     $('delDayBtn').classList.toggle('hide',!ex);
   }else{
-    $('dayLabel').innerHTML=ic('star')+' Pemasukan luar toko · '+dateLong(S.luarDate);
-    const entries=luarForDate();
-    if(entries.length===1)fillLuarForm(entries[0]);
-    else if(!S.luarEditId&&!S.formDirty)newLuarEntry();
+    $('dayLabel').innerHTML=ic('star')+' Pemasukan luar toko · '+mLong(S.luarMonth);
     renderHist();
   }
   updatePreview();
@@ -2034,15 +1961,9 @@ function saveInput(){
     inMsg(ops.length?'✓ Tersimpan':'Tidak ada perubahan.',true);if(ops.length)saveFx();
   }else{
     if(!amt){inMsg('Isi nominal luar toko terlebih dahulu.');return;}
-    const item={id:S.luarEditId||uid(),branch:S.branch,month:S.luarMonth,date:S.luarDate,ket:cap1($('inKet').value),amount:amt,discount:dis,bonus:bon,expense:exp};
-    enqueue([S.luarEditId?'updateLuar':'addLuar',S.luarEditId?[item]:[item]]);
-    S.luarEditId='';S.formDirty=false;
+    enqueue(['addLuar',[{id:uid(),branch:S.branch,month:S.luarMonth,ket:cap1($('inKet').value),amount:amt,discount:dis,bonus:bon,expense:exp}]]);
     ['inOmz','inDis','inBon','inExp'].forEach(id=>{$(id).value='0';$(id).dataset.f='';$(id).classList.remove('expr');});
-    $('inKet').value='';$('saveBtn').textContent='SIMPAN';updatePreview();
-    // Ambil ulang bulan dari server setelah antrean penyimpanan dimulai.
-    // Ini memastikan riwayat tanggal terpilih ikut terisi walau cache bulan sebelumnya kosong/usang.
-    updateInputData();
-    loadInputData(S.tok);
+    $('inKet').value='';updatePreview();
     inMsg('✓ Tersimpan',true);saveFx();
   }
 }
@@ -2052,7 +1973,6 @@ function saveFx(){
   clearTimeout(b._t);b._t=setTimeout(()=>{if(!b.isConnected)return;b.classList.remove('okb','pop');b.textContent=S.inMode==='toko'&&dayHasData(dayData(S.inDate))?'SIMPAN PERUBAHAN':'SIMPAN';},1300);
 }
 function delDayInput(){
-  if(S.inMode==='luar'){if(!S.luarEditId)return;if(!confirm('Hapus transaksi luar toko ini?'))return;const id=S.luarEditId;S.luarEditId='';enqueue(['deleteLuar',[id]]);return;}
   if(!confirm('Hapus semua data '+dateLong(S.inDate)+'?'))return;
   S.formDirty=false;S.formKey='';
   enqueue(['deleteDay',[S.branch,S.inDate]]);
@@ -2817,7 +2737,7 @@ function afterLuar(ctx,msg){
 function saveLuar(btn,id){
   const c=btn.closest('.lcard'),ctx=ctxOf(btn);
   if(ctx==='in')S.inEdit=false;
-  enqueue(['updateLuar',[{id:id,date:S.luarDate,amount:parseAmount(c.querySelector('.ln').value),ket:cap1(c.querySelector('.lk').value),discount:parseAmount(c.querySelector('.ld').value),bonus:parseAmount(c.querySelector('.lb').value),expense:parseAmount(c.querySelector('.le').value)}]]);
+  enqueue(['updateLuar',[{id:id,amount:parseAmount(c.querySelector('.ln').value),ket:cap1(c.querySelector('.lk').value),discount:parseAmount(c.querySelector('.ld').value),bonus:parseAmount(c.querySelector('.lb').value),expense:parseAmount(c.querySelector('.le').value)}]]);
   if(ctx==='in')inMsg('✓ Luar toko diperbarui',true);
 }
 function delLuar(btn,id,ctxForce){
