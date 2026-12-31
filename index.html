@@ -297,6 +297,13 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .syncb{display:inline-block;vertical-align:middle;margin-left:8px;font-size:11px;font-weight:600;letter-spacing:0;color:var(--ink3);background:var(--card);border-radius:99px;padding:3px 9px;box-shadow:var(--sh)}
 .syncb.off{color:var(--red)}
 .hdr.stuck .syncb{font-size:10px;padding:2px 7px}
+.cloudSyncBtn{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;margin:0;padding:0;color:var(--green)}
+.cloudSyncBtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cloudSyncBtn.sync-wait{color:#c58a16}.cloudSyncBtn.sync-off{color:var(--red)}
+.syncPanel{position:fixed;z-index:80;top:calc(105px + env(safe-area-inset-top));right:14px;width:min(310px,calc(100vw - 28px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.syncPanelHead,.syncPanelMeta{display:flex;align-items:center;justify-content:space-between}.syncPanelHead{font-size:14px}.syncPanelHead button{font-size:23px;color:var(--ink2);line-height:1}
+.syncPanelState{display:flex;align-items:center;gap:11px;margin:15px 0}.syncPanelState>span{font-size:25px;color:var(--green)}.syncPanelState b,.syncPanelState small{display:block}.syncPanelState b{font-size:13px}.syncPanelState small{font-size:11px;color:var(--ink2);margin-top:3px}
+.syncPanelMeta{padding:10px;background:var(--soft);border-radius:10px;font-size:12px}.syncPanelMeta span{color:var(--ink2)}.syncPanelAction{width:100%;margin-top:12px;padding:11px;border-radius:22px;background:var(--ink);color:var(--onink);font-size:13px;font-weight:700}
 .ysel{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
 
 /* halaman Data Belanja */
@@ -762,7 +769,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 <header class="hdr" id="hdr"><div class="hin">
   <div class="verTag hide" id="verTag"></div>
   <div class="title">
-    <h1>J-STORE HIJAB<span id="syncB" class="syncb hide"></span></h1>
+    <h1>J-STORE HIJAB <button id="cloudSyncBtn" class="cloudSyncBtn" onclick="toggleSyncPanel()" aria-label="Status sinkronisasi"><svg viewBox="0 0 24 24"><path d="M7.5 18.5h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.4-1.3A4.5 4.5 0 0 0 7.5 18.5Z"/></svg></button><span id="syncB" class="syncb hide"></span></h1>
     <div class="quote hide" id="quote" onclick="nextQuote()"></div>
   </div>
   <div class="topbar">
@@ -776,6 +783,12 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
     <div id="topRight"></div>
   </div>
 </div></header>
+<div id="syncPanel" class="syncPanel hide" role="dialog" aria-label="Status sinkronisasi">
+ <div class="syncPanelHead"><b>Sinkronisasi</b><button onclick="toggleSyncPanel(false)" aria-label="Tutup">×</button></div>
+ <div class="syncPanelState"><span id="syncPanelIcon">☁</span><div><b id="syncPanelTitle">Memeriksa status…</b><small id="syncPanelDesc">Status data perangkat</small></div></div>
+ <div class="syncPanelMeta"><span>Data menunggu dikirim</span><b id="syncPanelCount">0</b></div>
+ <button class="syncPanelAction" onclick="manualSyncNow()">Sinkronkan Sekarang</button>
+</div>
 
 <div class="app">
   <div id="hdrSp"></div>
@@ -827,7 +840,7 @@ html.thx,html.thx *{transition:background-color .35s,color .35s,border-color .35
 // =====================================================
 // KONEKSI KE APPS SCRIPT
 // =====================================================
-const APP_VER = 13;          // naikkan setiap index.html baru
+const APP_VER = 14;          // naikkan setiap index.html baru
 const SERVER_MIN = 9;        // versi Code.gs minimal yang dibutuhkan app ini
 const API_URL = 'https://script.google.com/macros/s/AKfycbzwK1ZtcSIS3JUX3_5uyziyziHWqdFtNQfk1Xy0F5ECrzGd-BSVCERH3ycOTpCVrwiD/exec';
 
@@ -913,8 +926,18 @@ function syncBadge(){
   if(!t&&S.obWas&&!off){t='✓ tersimpan';clearTimeout(S.okT);S.okT=setTimeout(()=>{S.obWas=0;syncBadge();},1600);}
   else if(n)S.obWas=1;
   el.textContent=t;el.classList.toggle('hide',!t);el.classList.toggle('off',off);
-  el.classList.toggle('busy',!off&&n>0);el.classList.toggle('ok',t==='✓ tersimpan');
+  el.classList.toggle('busy',!off&&n>0);el.classList.toggle('ok',t==='✓ tersimpan');  updateSyncPanel();
 }
+function updateSyncPanel(){
+ const b=$('cloudSyncBtn'),title=$('syncPanelTitle'),desc=$('syncPanelDesc'),count=$('syncPanelCount'),ico=$('syncPanelIcon');if(!b||!title)return;
+ const n=OB.length,off=navigator.onLine===false||!NET_OK;b.classList.toggle('sync-off',off);b.classList.toggle('sync-wait',!off&&n>0);count.textContent=n+' data';
+ if(off){title.textContent='Tidak tersinkronisasi';desc.textContent='Perangkat offline atau koneksi server terputus.';ico.style.color='var(--red)';}
+ else if(n){title.textContent='Menunggu sinkronisasi';desc.textContent='Ada data yang belum terkirim ke server.';ico.style.color='#c58a16';}
+ else{title.textContent='Tersinkronisasi';desc.textContent='Tidak ada data yang menunggu dikirim.';ico.style.color='var(--green)';}
+}
+function toggleSyncPanel(force){const p=$('syncPanel');if(!p)return;const open=typeof force==='boolean'?force:p.classList.contains('hide');p.classList.toggle('hide',!open);updateSyncPanel();}
+function manualSyncNow(){if(navigator.onLine===false){showStatus('⚠️ Perangkat sedang offline. Data tetap tersimpan di antrean perangkat.');return;}if(!getApiKey()){showKeyBox('');return;}if(OB.length)flush();else refresh();updateSyncPanel();}
+
 // tambah ke antrean: langsung tampil di layar, lalu dikirim
 function enqueue(ops){
   (Array.isArray(ops[0])?ops:[ops]).forEach(o=>OB.push({id:uid(),action:o[0],args:o[1],t:Date.now()}));
