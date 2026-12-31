@@ -218,9 +218,9 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
 .cyr b{color:var(--ink);font-weight:600}
 .cnav{display:flex;gap:2px}
 .cnav .iconbtn{color:var(--ink)}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;align-content:start}
-/* Kalender Luar Toko: jangan meregangkan jarak baris saat panel kanan lebih tinggi */
-.calbox.luarcal .cal{flex:0 0 auto;align-content:start}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:14px;align-content:start;flex:0 0 auto}
+/* Kalender Reguler dan Luar Toko memakai kerapatan baris yang sama. */
+.calbox .cal{align-content:start}
 .cal .cdn{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 2px}
 .cd{width:30px;height:30px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);transition:transform .12s}
 .cd:active{transform:scale(.9)}
@@ -272,7 +272,7 @@ html.dark .tt tr.sr td{background:var(--soft);border-top-color:var(--line2)}
   .iside{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:12px;align-items:stretch}
   .calbox{height:100%}
   .cd{width:34px;height:34px;font-size:12px}
-  .cal{flex:1;align-content:space-evenly}
+  .cal{flex:0 0 auto;align-content:start;row-gap:14px}
 }
 .ftitle{font-size:13px;font-weight:700;text-align:center}
 .hist .hr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
